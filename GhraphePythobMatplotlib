@@ -1,0 +1,86 @@
+# graph_input_plotter.py
+# Génère un graphique à partir d'inputs utilisateur (bar, line, pie)
+
+import matplotlib.pyplot as plt
+
+def ask_list(prompt, cast=str):
+    while True:
+        raw = input(prompt).strip()
+        if not raw:
+            print("➡️  Entre au moins une valeur.")
+            continue
+        parts = [p.strip() for p in raw.split(",")]
+        try:
+            return [cast(p) for p in parts]
+        except ValueError:
+            print("❌ Format invalide. Réessaie (séparées par des virgules).")
+
+def choose_chart_type():
+    while True:
+        ct = input("Type de graphe (bar / line / pie) : ").strip().lower()
+        if ct in {"bar", "line", "pie"}:
+            return ct
+        print("❌ Choix invalide. Tape bar, line ou pie.")
+
+def yes_no(prompt):
+    return input(prompt + " (y/n) : ").strip().lower().startswith("y")
+
+def main():
+    print("=== Générateur de graphes par input ===")
+
+    chart_type = choose_chart_type()
+
+    print("\n👉 Entre les ÉTIQUETTES (ex: Jan, Fév, Mar)")
+    labels = ask_list("Labels (séparés par des virgules) : ", str)
+
+    if chart_type in {"bar", "line"}:
+        print("\n👉 Entre les VALEURS (ex: 10, 20, 15)")
+        values = ask_list("Valeurs (mêmes nombre que labels) : ", float)
+        if len(values) != len(labels):
+            print("⚠️ Autocorrection: j'aligne sur le minimum commun.")
+            n = min(len(values), len(labels))
+            labels, values = labels[:n], values[:n]
+
+        title = input("\nTitre du graphe (optionnel) : ").strip()
+        xlab = input("Nom de l'axe X (optionnel) : ").strip()
+        ylab = input("Nom de l'axe Y (optionnel) : ").strip()
+
+        plt.figure()
+        if chart_type == "bar":
+            plt.bar(labels, values)
+        else:
+            plt.plot(labels, values, marker="o")
+
+        if title: plt.title(title)
+        if xlab: plt.xlabel(xlab)
+        if ylab: plt.ylabel(ylab)
+        plt.grid(True, linestyle="--", alpha=0.4)
+        plt.tight_layout()
+
+    else:  # pie
+        print("\n👉 Entre les VALEURS du camembert (ex: 30, 40, 30)")
+        values = ask_list("Valeurs (même nombre que labels) : ", float)
+        if len(values) != len(labels):
+            print("⚠️ Autocorrection: j'aligne sur le minimum commun.")
+            n = min(len(values), len(labels))
+            labels, values = labels[:n], values[:n]
+
+        title = input("\nTitre du graphe (optionnel) : ").strip()
+
+        plt.figure()
+        plt.pie(values, labels=labels, autopct="%1.1f%%", startangle=90)
+        if title: plt.title(title)
+        plt.axis("equal")  # cercle parfait
+        plt.tight_layout()
+
+    # Affichage et sauvegarde
+    if yes_no("\nSauvegarder l'image"):
+        path = input("Nom du fichier (ex: graphe.png) : ").strip() or "graphe.png"
+        plt.savefig(path, dpi=300)
+        print(f"✅ Image enregistrée : {path}")
+
+    print("📊 Affichage du graphe… Ferme la fenêtre pour terminer.")
+    plt.show()
+
+if __name__ == "__main__":
+    main()
